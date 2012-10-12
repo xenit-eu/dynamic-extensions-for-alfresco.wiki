@@ -1,0 +1,1 @@
+Welcome to the dynamic-extensions-for-alfresco wiki!
