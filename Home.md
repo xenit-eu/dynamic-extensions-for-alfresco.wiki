@@ -1,1 +1,1 @@
-Welcome to the dynamic-extensions-for-alfresco wiki!
+* How to register custom [[Content Models]]
