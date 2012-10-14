@@ -8,7 +8,7 @@ To have XML content models registered automatically, place them in this location
 
 Dynamic Extensions scans extensions for XML files in this folder  and registers the content models with the Data Dictionary. The content models are unregistered from the Data Dictionary when the extension is uninstalled.
 
-Make sure the folder contains only content models; putting any other XML content in this location will yield an error.
+Make sure the XML files in this folder contain content models; putting any other XML content in this location will yield an error. Everything that is not an XML file is ignored.
 
 # Reference
 
