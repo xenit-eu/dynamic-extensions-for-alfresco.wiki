@@ -1,1 +1,1 @@
-* How to register custom [[Content Models]]
+* How to register [[Custom Content Models]]
