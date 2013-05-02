@@ -1,17 +1,17 @@
-This page explains how to build Alfresco repository extensions using the <a href="http://www.gradle.org/">Gradle build system</a>.
+This page explains how to build Alfresco repository extensions for Dynamic Extensions using the <a href="http://www.gradle.org/">Gradle build system</a>.
 
 > <a href="http://www.gradle.org/get-started">Get started</a> with Gradle if you're not familiar with it yet.
 
 ## Alfresco Dynamic Extension Gradle plugin
 
-As of milestone 5, Dynamic Extensions offers a convenient Gradle plugin for managing extension projects.
+As of milestone 5, Dynamic Extensions has a convenient Gradle plugin for managing projects that create Java-based Alfresco repository extensions.
 
 The Gradle plugin offers the following features:
 
 * Configure the build with the <a href="http://www.gradle.org/docs/current/userguide/java_plugin.html">Java plugin</a> and the <a href="http://www.gradle.org/docs/current/userguide/osgi_plugin.html">OSGi plugin</a>.
 * Add common compile dependencies, such as the Alfresco API, Dynamic Extensions.
-* Configure the OSGi `Import-Package` setting to resolve potential classloading problems when generating CGLIB proxies through Spring AOP.
-* Install the extension in the Alfresco repository, either by deploying the OSGi bundle to the filesystem or through the Bundle REST API.
+* Configure the OSGi `Import-Package` setting to resolve potential classloading problems when generating CGLIB proxies.
+* Install the extension in the Alfresco repository after the build cycle.
 
 Repository extensions must be packaged as OSGi bundles. Essentially, OSGi bundles are regular JARs with some OSGI-specific metadata in their manifest. Direct OSGi usage can be tricky, but the Gradle plugin (along with Dynamic Extensions itself) takes care of the OSGi specifics automatically.
 
@@ -134,7 +134,7 @@ installBundle {
 
 ## Fine-tuning bundle settings
 
-Fine-tuning bundle settings is optional but recommended.
+Fine-tuning bundle settings is optional, but recommended:
 
 ```groovy
 version = '1.0.SNAPSHOT'
@@ -142,3 +142,8 @@ version = '1.0.SNAPSHOT'
 bundle.name = 'My extension'
 bundle.description = 'A more elaborate description...'
 ```
+
+## Future improvements
+
+* Create a standalone AMP file use in production. The idea behind using an AMP is to line up the use of Dynamic Extensions with standard Alfresco application management practices.
+* Support for writing extensions in Groovy. (The Groovy runtime is actually an OSGi bundle.)
