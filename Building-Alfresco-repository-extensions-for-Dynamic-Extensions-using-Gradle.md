@@ -89,14 +89,14 @@ Assuming a standard Community installation, you can access the Control Panel her
 
 <img src="dynamic-extensions-control-panel.png" alt="Dynamic Extensions Control Panel" width="986" height="914"></img>
 
-You can install the bundle either by:
+You can install the extension either by:
 
 * Uploading the bundle through the Control Panel interface.
 * Manually copying the bundle to the bundle installation directory.
 
 ### Installing the extension through the Gradle plugin
 
-The Gradle plugin adds an `installBundle` task for installing the extension bundle during a build cycle.
+The Gradle plugin adds an `installBundle` task for installing the extension during a build cycle.
 
 > The `installBundle` task depends on the standard `build` task from the Java plugin. In other words: you can use `installBundle` in place of `build`.
 
@@ -122,7 +122,7 @@ gradle clean installBundle -Pusername=... -Ppassword=...
 
 Using command-line options is just one way of providing the username/password to the project. (You can, for instance, use a `.properties` file if you prefer. Gradle projects are Groovy code after all.)
 
-### Alternative: have the Gradle plugin install the extension through to the filesystem
+### Alternative: have the Gradle plugin install the extension to the filesystem
 
 > It's not recommended to deploy a bundle through both the REST API and the filesystem at the same time. One will overwrite another, as OSGI does not allow installing duplicate bundles.
 
