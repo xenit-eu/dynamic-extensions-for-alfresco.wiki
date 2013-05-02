@@ -14,7 +14,7 @@ The Gradle plugin offers the following features:
 
 > Repository extensions must be packaged as OSGi bundles. Essentially, OSGi bundles are regular JARs with some OSGI-specific metadata in their manifest. Direct OSGi usage can be tricky, but the Gradle plugin (along with Dynamic Extensions itself) takes care of the OSGi specifics automatically.
 
-## Configuring Gradle to use the Alfresco Dynamic Extension plugin
+## Configuring the Gradle plugin
 
 > This tutorial contains step-by-step instructions for creating a Gradle build file. You can always refer to the <a href="https://github.com/lfridael/example-dynamic-extension">example-dynamic-extension</a> project for a complete, working example. 
 
@@ -41,7 +41,7 @@ Next, apply the plugin to your project:
 apply plugin: 'alfresco-dynamic-extension'
 ```
 
-## Project directory layout
+## Project layout
 
 The Alfresco Dynamic Extension plugin configures the project to use the <a href="http://www.gradle.org/docs/current/userguide/java_plugin.html">Java plugin</a> automatically.
 
@@ -76,29 +76,13 @@ Use the <a href="http://www.gradle.org/docs/current/userguide/gradle_daemon.html
 gradle clean build --daemon
 ```
 
-The bundle JAR is built in `build/libs`. You can now install this JAR in Dynamic Extensions to deploy the code right away.
+The bundle JAR is placed in `build/libs`.
 
-## Installling the extension
+## Installing the bundle during the build cycle
 
-### Installing the extension through the Control Panel
+The Gradle plugin adds an `installBundle` task for installing the bundle during a build cycle.
 
-Dynamic Extensions offers a Control Panel interface for managing extensions.
-
-Assuming a standard Community installation, you can access the Control Panel here:
-<a href="http://localhost:8080/alfresco/service/dynamic-extensions/">`http://localhost:8080/alfresco/service/dynamic-extensions/`</a>
-
-<img src="dynamic-extensions-control-panel.png" alt="Dynamic Extensions Control Panel" width="986" height="914"></img>
-
-You can install the extension either by:
-
-* Uploading the bundle through the Control Panel interface.
-* Manually copying the bundle to the bundle installation directory.
-
-### Installing the extension through the Gradle plugin
-
-The Gradle plugin adds an `installBundle` task for installing the extension during a build cycle.
-
-> The `installBundle` task depends on the standard `build` task from the Java plugin. In other words: you can use `installBundle` in place of `build`.
+> The `installBundle` task depends on the standard `build` task from the Java plugin. In other words: you can use `installBundle` instead of `build`.
 
 Add this to `build.gradle`:
 
@@ -114,17 +98,17 @@ installBundle {
 
 This approach uses the REST API, hence the need for authentication.
 
-Then invoke the `installBundle` task (instead of `build`) and pass the username and password through the `-P` command-line options:
+Invoke the `installBundle` task (instead of `build`) and pass the username and password through the `-P` command-line options:
 
 ```bash
 gradle clean installBundle -Pusername=... -Ppassword=...
 ```
 
-Using command-line options is just one way of providing the username/password to the project. (You can, for instance, use a `.properties` file if you prefer. Gradle projects are Groovy code after all.)
+Using command-line options is just one way of providing the username/password. (You can, for instance, use a `.properties` file if you prefer. Gradle projects are Groovy code after all.)
 
-### Alternative: have the Gradle plugin install the extension to the filesystem
+### Alternative: have the Gradle plugin install the extension through the filesystem
 
-> It's not recommended to deploy a bundle through both the REST API and the filesystem at the same time. One will overwrite another, as OSGI does not allow installing duplicate bundles.
+> It's not recommended to deploy bundles through both the REST API and the filesystem simultaneously. One bundle will overwrite the other, as OSGI does not allow installing duplicate bundles.
 
 ```groovy
 installBundle {
@@ -144,7 +128,21 @@ bundle.name = 'My extension'
 bundle.description = 'A more elaborate description...'
 ```
 
-## Future improvements
+## Planned features for the Gradle plugin
 
 * Create a standalone AMP file use in production. The idea behind using an AMP is to line up the use of Dynamic Extensions with standard Alfresco application management practices.
 * Support for writing extensions in Groovy. (The Groovy runtime is actually an OSGi bundle.)
+
+## Manually installing the extension through the Control Panel
+
+Dynamic Extensions also offers a Control Panel interface for managing extensions.
+
+Assuming a standard Community installation, you can access the Control Panel here:
+<a href="http://localhost:8080/alfresco/service/dynamic-extensions/">http://localhost:8080/alfresco/service/dynamic-extensions/</a>
+
+<img src="dynamic-extensions-control-panel.png" alt="Dynamic Extensions Control Panel" width="986" height="914"></img>
+
+You can install the extension either by:
+
+* Uploading the bundle through the Control Panel interface.
+* Manually copying the bundle to the bundle installation directory.
