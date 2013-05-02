@@ -1,0 +1,144 @@
+This page explains how to build Alfresco repository extensions using the <a href="http://www.gradle.org/">Gradle build system</a>.
+
+> <a href="http://www.gradle.org/get-started">Get started</a> with Gradle if you're not familiar with it yet.
+
+## Alfresco Dynamic Extension Gradle plugin
+
+As of milestone 5, Dynamic Extensions offers a convenient Gradle plugin for managing extension projects.
+
+The Gradle plugin offers the following features:
+
+* Configure the build with the <a href="http://www.gradle.org/docs/current/userguide/java_plugin.html">Java plugin</a> and the <a href="http://www.gradle.org/docs/current/userguide/osgi_plugin.html">OSGi plugin</a>.
+* Add common compile dependencies, such as the Alfresco API, Dynamic Extensions.
+* Configure the OSGi `Import-Package` setting to resolve potential classloading problems when generating CGLIB proxies through Spring AOP.
+* Install the extension in the Alfresco repository, either by deploying the OSGi bundle to the filesystem or through the Bundle REST API.
+
+Repository extensions must be packaged as OSGi bundles. Essentially, OSGi bundles are regular JARs with some OSGI-specific metadata in their manifest. Direct OSGi usage can be tricky, but the Gradle plugin (along with Dynamic Extensions itself) takes care of the OSGi specifics automatically.
+
+## Configuring Gradle to use the Alfresco Dynamic Extension plugin
+
+> This tutorial contains step-by-step instructions for creating a Gradle build file. You can always refer to the <a href="https://github.com/lfridael/example-dynamic-extension">example-dynamic-extension</a> project for a complete, working example. 
+
+Add the code below to `build.gradle` in your project's directory.
+
+```groovy
+buildscript {
+  repositories {
+    maven {
+      url 'https://raw.github.com/lfridael/dynamic-extensions-for-alfresco/mvn-repo/'
+    }
+  }
+  dependencies {
+    classpath group: 'nl.runnable.alfresco.dynamicextensions', name: 'gradle-plugin', version: '1.0.0.M5-SNAPSHOT'
+  }
+}
+```
+
+This ensures makes the Alfresco Dynamic Extension plugin is available to the Gradle build. You may have noticed that plugin the points to a SNAPSHOT dependency. There is no proper release yet, as the plugin is currently under development.
+
+Next, apply the plugin to your project:
+
+```groovy
+apply plugin: 'alfresco-dynamic-extension'
+```
+
+## Directory layout
+
+By default the <a href="http://www.gradle.org/docs/current/userguide/java_plugin.html">Java plugin</a> uses Maven conventions:
+
+* `src/main/java`
+* `src/main/resources`
+* `src/test/java`
+* `src/test/resources`
+
+You can reconfigure the directory layout any way you want, however.
+
+### Example extension code
+
+There aren't many Dynamic Extension examples yet, more will be coming soon. Look into these projects for code examples:
+
+* <a href="https://github.com/lfridael/example-dynamic-extension">Example Dynamic Extension</a>
+* <a href="https://github.com/lfridael/vault/tree/master/vault-api">Vault API</a> (still a Maven project)
+* <a href="https://github.com/lfridael/dynamic-extensions-for-alfresco/tree/master/control-panel">Dynamic Extensions control panel</a> (also a Maven project)
+
+## Build the project
+
+To build the project:
+
+```bash
+gradle clean build
+```
+
+Use the <a href="http://www.gradle.org/docs/current/userguide/gradle_daemon.html">Gradle daemon</a> for faster builds:
+
+```bash
+gradle clean build --daemon
+```
+
+The bundle JAR is built in `build/libs`. You can now install this JAR in Dynamic Extensions to deploy the code right away.
+
+## Installling the extension in the Alfresco repository
+
+### Installing the bundle through the Control Panel
+
+Dynamic Extensions offers a Control Panel interface for managing extensions.
+
+Assuming a standard Community installation, you can access the Control Panel here:
+<a href="http://localhost:8080/alfresco/service/dynamic-extensions/">`http://localhost:8080/alfresco/service/dynamic-extensions/`</a>
+
+<img src="dynamic-extensions-control-panel.png" alt="Dynamic Extensions Control Panel" width="986" height="914"></img>
+
+You can install the bundle either by:
+
+* Uploading the bundle through the Control Panel interface.
+* Copying the bundle to the bundle installation directory. 
+
+### Installing the bundle through the Gradle plugin
+
+The Gradle plugin adds an `installBundle` task for installing the bundle after a build.
+
+> The `installBundle` task depends on the standard `build` task from the Java plugin. In other words, using `installBundle` runs `build` first.
+
+Add this to `build.gradle`:
+
+```groovy
+installBundle {
+  // Installing to the repository requires an admin account.
+  toRepository(username: username, password: password)
+  // By default, the plugin uses this service endpoint: http://localhost:8080/alfresco/service/
+  // You can reconfigure the endpoint as follows.
+  // toRepository(host: 'my.alfresco.host', port: '80', servicePath: '/path/to/alfresco/service/)
+}
+```
+Then invoke the `installBundle` task (instead of `build`) and pass the username and password through the `-P` command-line options:
+
+```bash
+gradle clean installBundle -Pusername=... -Ppassword=...
+```
+
+Using command-line options is just one way of providing the username/password to the project. (You can, for instance, also use a `.properties` file if you prefer. Gradle projects are Groovy code after all.)
+
+### Filesystem
+
+As an alternative to deploying through the REST API, you can also deploy the bundle through the filesystem.
+
+> It's not recommended to deploy a bundle through both the REST API and the filesystem at the same time. One will overwrite another, as OSGI does not allow installing duplicate bundles.
+
+Note: 
+``groovy
+installBundle {
+  // Note: the Control Panel shows the location of the bundle install directory.
+  toDirectory('/path/to/bundle/install/directory')
+}
+```
+
+## Fine-tuning bundle settings
+
+Fine-tuning bundle settings is optional but recommended.
+
+```groovy
+version = '1.0.SNAPSHOT'
+// The plugin adds a 'bundle' object for configuring OSGi bundle settings:
+bundle.name = 'My extension'
+bundle.description = 'A more elaborate description...'
+```
