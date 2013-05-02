@@ -78,9 +78,9 @@ gradle clean build --daemon
 
 The bundle JAR is built in `build/libs`. You can now install this JAR in Dynamic Extensions to deploy the code right away.
 
-## Installling the extension in the Alfresco repository
+## Installling the extension
 
-### Installing the bundle through the Control Panel
+### Installing the extension through the Control Panel
 
 Dynamic Extensions offers a Control Panel interface for managing extensions.
 
@@ -92,13 +92,13 @@ Assuming a standard Community installation, you can access the Control Panel her
 You can install the bundle either by:
 
 * Uploading the bundle through the Control Panel interface.
-* Copying the bundle to the bundle installation directory. 
+* Manually copying the bundle to the bundle installation directory.
 
-### Installing the bundle through the Gradle plugin
+### Installing the extension through the Gradle plugin
 
-The Gradle plugin adds an `installBundle` task for installing the bundle after a build.
+The Gradle plugin adds an `installBundle` task for installing the extension bundle during a build cycle.
 
-> The `installBundle` task depends on the standard `build` task from the Java plugin. In other words, using `installBundle` runs `build` first.
+> The `installBundle` task depends on the standard `build` task from the Java plugin. In other words: you can use `installBundle` in place of `build`.
 
 Add this to `build.gradle`:
 
@@ -111,22 +111,22 @@ installBundle {
   // toRepository(host: 'my.alfresco.host', port: '80', servicePath: '/path/to/alfresco/service/)
 }
 ```
+
+This approach uses the REST API, hence the need for authentication.
+
 Then invoke the `installBundle` task (instead of `build`) and pass the username and password through the `-P` command-line options:
 
 ```bash
 gradle clean installBundle -Pusername=... -Ppassword=...
 ```
 
-Using command-line options is just one way of providing the username/password to the project. (You can, for instance, also use a `.properties` file if you prefer. Gradle projects are Groovy code after all.)
+Using command-line options is just one way of providing the username/password to the project. (You can, for instance, use a `.properties` file if you prefer. Gradle projects are Groovy code after all.)
 
-### Filesystem
-
-As an alternative to deploying through the REST API, you can also deploy the bundle through the filesystem.
+### Alternative: have the Gradle plugin install the extension through to the filesystem
 
 > It's not recommended to deploy a bundle through both the REST API and the filesystem at the same time. One will overwrite another, as OSGI does not allow installing duplicate bundles.
 
-Note: 
-``groovy
+```groovy
 installBundle {
   // Note: the Control Panel shows the location of the bundle install directory.
   toDirectory('/path/to/bundle/install/directory')
