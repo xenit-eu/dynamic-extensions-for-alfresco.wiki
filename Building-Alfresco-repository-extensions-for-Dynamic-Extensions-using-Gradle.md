@@ -8,12 +8,11 @@ As of milestone 5, Dynamic Extensions has a convenient Gradle plugin for managin
 
 The Gradle plugin offers the following features:
 
-* Configure the build with the <a href="http://www.gradle.org/docs/current/userguide/java_plugin.html">Java plugin</a> and the <a href="http://www.gradle.org/docs/current/userguide/osgi_plugin.html">OSGi plugin</a>.
-* Add common compile dependencies, such as the Alfresco API, Dynamic Extensions.
-* Configure the OSGi `Import-Package` setting to resolve potential classloading problems when generating CGLIB proxies.
-* Install the extension in the Alfresco repository after the build cycle.
+* Add compile dependencies, such as the Alfresco API and Dynamic Extensions libraries.
+* Configure OSGi settings to resolve potential classloading problems when generating CGLIB proxies. (Spring uses CGLIB under the hood to implement AOP and `@Configuration`, for example.)
+* Hot-deploy extensions to Dynamic Extensions-enabled Alfresco repositories during the build cycle.
 
-Repository extensions must be packaged as OSGi bundles. Essentially, OSGi bundles are regular JARs with some OSGI-specific metadata in their manifest. Direct OSGi usage can be tricky, but the Gradle plugin (along with Dynamic Extensions itself) takes care of the OSGi specifics automatically.
+> Repository extensions must be packaged as OSGi bundles. Essentially, OSGi bundles are regular JARs with some OSGI-specific metadata in their manifest. Direct OSGi usage can be tricky, but the Gradle plugin (along with Dynamic Extensions itself) takes care of the OSGi specifics automatically.
 
 ## Configuring Gradle to use the Alfresco Dynamic Extension plugin
 
@@ -42,9 +41,11 @@ Next, apply the plugin to your project:
 apply plugin: 'alfresco-dynamic-extension'
 ```
 
-## Directory layout
+## Project directory layout
 
-By default the <a href="http://www.gradle.org/docs/current/userguide/java_plugin.html">Java plugin</a> uses Maven conventions:
+The Alfresco Dynamic Extension plugin configures the project to use the <a href="http://www.gradle.org/docs/current/userguide/java_plugin.html">Java plugin</a> automatically.
+
+By default the Java plugin uses the Maven directory layout:
 
 * `src/main/java`
 * `src/main/resources`
