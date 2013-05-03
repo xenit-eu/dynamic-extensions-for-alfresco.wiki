@@ -45,7 +45,7 @@ apply plugin: 'alfresco-dynamic-extension'
 
 The Alfresco Dynamic Extension plugin configures the project to use the <a href="http://www.gradle.org/docs/current/userguide/java_plugin.html">Java plugin</a> automatically.
 
-By default the Java plugin uses the Maven directory layout:
+By default the Java plugin uses the Maven standard directory layout for Java projects:
 
 * `src/main/java`
 * `src/main/resources`
@@ -56,15 +56,34 @@ You can reconfigure the directory layout any way you want, however.
 
 ### Example extension code
 
-There aren't many Dynamic Extension examples yet, more will be coming soon. Look into these projects for code examples:
+There aren't many Dynamic Extension examples yet; more will be coming soon. Look into these projects for code examples:
 
 * <a href="https://github.com/lfridael/example-dynamic-extension">Example Dynamic Extension</a>
 * <a href="https://github.com/lfridael/vault/tree/master/vault-api">Vault API</a> (still a Maven project)
 * <a href="https://github.com/lfridael/dynamic-extensions-for-alfresco/tree/master/control-panel">Dynamic Extensions control panel</a> (also a Maven project)
 
+## Optional: specifying dependency versions
+
+The Gradle plugin adds compile-time dependencies on Alfresco, Spring Surf Web Scripts and Dynamic Extensions.  
+
+The plugin configures the project to obtain the dependencies from the following Maven repositories:
+
+* The Alfresco repository at <a href="https://maven.alfresco.com/">maven.alfresco.com</a>
+* Dynamic Extensions Maven repository at Github.
+
+Change the versions of the dependencies as follows:
+
+```groovy
+// The versions shown here are actually the defaults.
+useAlfrescoVersion('4.0.e')
+useSurfVersion('1.2.0-M3')
+useDynamicExtensionsVersion('1.0.0.M4')
+```
+
+
 ## Build the project
 
-To build the project:
+Build the project:
 
 ```bash
 gradle clean build
@@ -80,9 +99,9 @@ The bundle JAR is placed in `build/libs`.
 
 ## Installing the bundle during the build cycle
 
-The Gradle plugin adds an `installBundle` task for installing the bundle during a build cycle.
+The Gradle plugin adds an `installBundle` task for installing the bundle during the build cycle.
 
-> The `installBundle` task depends on the standard `build` task from the Java plugin. In other words: you can use `installBundle` instead of `build`.
+> The `installBundle` task depends on the standard `build` task from the Java plugin. In other words: `installBundle` makes `build` optional.
 
 Add this to `build.gradle`:
 
@@ -98,17 +117,17 @@ installBundle {
 
 This approach uses the REST API, hence the need for authentication.
 
-Invoke the `installBundle` task (instead of `build`) and pass the username and password through the `-P` command-line options:
+Invoke the `installBundle` task and pass the username and password through the `-P` command-line options:
 
 ```bash
 gradle clean installBundle -Pusername=... -Ppassword=...
 ```
 
-Using command-line options is just one way of providing the username/password. (You can, for instance, use a `.properties` file if you prefer. Gradle projects are Groovy code after all.)
+Using command-line options is just one way of providing the username and password to `installBundle`. (In this example `username` and `password` are simply properties of the Gradle `Project` object.)
 
-### Alternative: have the Gradle plugin install the extension through the filesystem
+### Alternative: have the Gradle plugin install the bundle through the filesystem
 
-> It's not recommended to deploy bundles through both the REST API and the filesystem simultaneously. One bundle will overwrite the other, as OSGI does not allow installing duplicate bundles.
+> It's not recommended to install bundles through both the REST API and the filesystem at the same time. OSGI does not allow the installation of duplicate bundles, so one bundle will overwrite the other.
 
 ```groovy
 installBundle {
@@ -131,18 +150,64 @@ bundle.description = 'A more elaborate description...'
 ## Planned features for the Gradle plugin
 
 * Create a standalone AMP file use in production. The idea behind using an AMP is to line up the use of Dynamic Extensions with standard Alfresco application management practices.
-* Support for writing extensions in Groovy. (The Groovy runtime is actually an OSGi bundle.)
+* Support for writing Alfresco repository extensions in Groovy.
 
-## Manually installing the extension through the Control Panel
+## Manully installing the bundle through the Control Panel
 
-Dynamic Extensions also offers a Control Panel interface for managing extensions.
+Dynamic Extensions also has a Control Panel interface for managing extensions.
 
-Assuming a standard Community installation, you can access the Control Panel here:
+Assuming a standard Alfresco Community installation, with Dynamic Extensions installed, you can access the Control Panel here:
 <a href="http://localhost:8080/alfresco/service/dynamic-extensions/">http://localhost:8080/alfresco/service/dynamic-extensions/</a>
 
 <img src="dynamic-extensions-control-panel.png" alt="Dynamic Extensions Control Panel" width="986" height="914"></img>
 
-You can install the extension either by:
+You can install the bundle either by:
 
 * Uploading the bundle through the Control Panel interface.
-* Manually copying the bundle to the bundle installation directory.
+* Manually copying the bundle to the bundle installation directory. (The Control Panel shows the location.)
+
+## Summary of bundle installation options
+
+<table>
+	<thead>
+		<tr>
+			<th>Method</th>
+			<th>Means</th>
+			<th>Bundle stored in</th>
+		</tr>
+	</thead>
+	<tbody>
+		<tr>
+			<td>Gradle plugin</td>
+			<td>
+				<code>
+				installBundle { toRepository(username: 'username', password: 'password') }
+				</code>
+			</td>
+			<td>Repository</td>
+		</tr>
+		<tr>
+			<td>Gradle plugin</td>
+			<td>
+				<code>
+				installBundle { toDirectory('/path/to/bundle/install/directory') }
+				</code>
+			</td>
+			<td>Filesystem</td>
+		</tr>
+		<tr>
+			<td>Control Panel</td>
+			<td>
+				Upload bundle file on 'Bundles' page.
+			</td>
+			<td>Repository</td>
+		</tr>
+		<tr>
+			<td>Filesystem</td>
+			<td>
+				Copy the bundle manually to the bundle install directory.
+			</td>
+			<td>Filesystem</td>
+		</tr>
+	</tbody>
+</table>
