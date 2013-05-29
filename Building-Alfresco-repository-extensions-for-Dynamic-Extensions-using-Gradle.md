@@ -73,7 +73,7 @@ dependencies {
 
 The next version of the Gradle plugin will add this Spring dependency automatically. For now, you'll have to define it manually.
 
-> Previously, Dynamic Extensions favoured the use of `@javax.annotations.ManagedBean` and `@javax.inject.Inject` Classes for these annotations are still shipped with milestone 5, but will be removed in milestone 6. (The reason for removing the `javax` annotations is that there's no real need for adding libraries for functionality that is already available through the Spring libraries.)
+> Previously, Dynamic Extensions favoured the use of `@javax.annotations.ManagedBean` and `@javax.inject.Inject` Classes for these annotations are still shipped with milestone 5, but will be removed in milestone 6. (The reason for removing the `javax` annotations is that there's no real need for adding libraries for functionality that is already available through Spring.)
 
 ## Example extension code
 
@@ -81,7 +81,7 @@ There aren't many Dynamic Extension examples yet; more will be coming soon. Look
 
 * <a href="https://github.com/lfridael/example-dynamic-extension">Example Dynamic Extension</a>
 * <a href="https://github.com/lfridael/groovy-dynamic-extension">Example Groovy Dynamic Extension</a>, explains how to write extensions using the Groovy 2 runtime.
-* <a href="https://github.com/lfridael/backstage">Backstage</a>, a framework for running background tasks in Alfresco repositories
+* <a href="https://github.com/lfridael/backstage">Backstage</a>, a framework for running background tasks in an Alfresco repository.
 * <a href="https://github.com/lfridael/frontstage">Frontstage</a>, access Alfresco repositories through JavaScript clients.
 
 ## Build the project
@@ -115,7 +115,7 @@ installBundle {
   // Installing to the repository requires an admin account.
   toRepository(username: username, password: password)
   // By default, the plugin uses this service endpoint: http://localhost:8080/alfresco/service/
-  // You can reconfigure the endpoint as follows.
+  // You can reconfigure the endpoint as follows:
   // toRepository(host: 'my.alfresco.host', port: '80', servicePath: '/path/to/alfresco/service/)
 }
 ```
@@ -136,7 +136,7 @@ gradle clean installBundle -Pusername=... -Ppassword=...
 * Different API for specifying Alfresco and Dynamic Extensions dependencies.
 * Factor out bundle installation into separate plugin.
 
-## Manully installing OSGi bundles through the Control Panel
+## Manually installing OSGi bundles through the Control Panel
 
 Aside from the Bundle REST API, Dynamic Extensions also offers a Control Panel UI for managing extensions.
 
