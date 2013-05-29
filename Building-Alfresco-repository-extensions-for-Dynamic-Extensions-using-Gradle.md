@@ -4,15 +4,15 @@ This page explains how to build Alfresco repository extensions for Dynamic Exten
 
 ## Alfresco Dynamic Extension Gradle plugin
 
-As of milestone 5, Dynamic Extensions has a convenient Gradle plugin for managing projects that create Java-based Alfresco repository extensions.
+Dynamic Extensions offers a convenient Gradle plugin for managing projects that create Java and Groovy-based Alfresco repository extensions.
 
 The Gradle plugin offers the following features:
 
-* Add compile dependencies, such as the Alfresco API and Dynamic Extensions libraries.
+* Automatically add compile dependencies on the Alfresco API and Dynamic Extensions libraries.
 * Configure OSGi settings to resolve potential classloading problems when generating CGLIB proxies. (Spring uses CGLIB under the hood to implement AOP and `@Configuration`, for example.)
 * Hot-deploy extensions to Dynamic Extensions-enabled Alfresco repositories during the build cycle.
 
-> Repository extensions must be packaged as OSGi bundles. Essentially, OSGi bundles are regular JARs with some OSGI-specific metadata in their manifest. Direct OSGi usage can be tricky, but the Gradle plugin (along with Dynamic Extensions itself) takes care of the OSGi specifics automatically.
+> Repository extensions must be packaged as OSGi bundles. Essentially, OSGi bundles are regular JARs with some OSGI-specific metadata in their manifest. Direct OSGi usage can be tricky, but the Gradle OSGi plugin takes care of the OSGi specifics automatically.
 
 ## Configuring the Gradle plugin
 
@@ -22,18 +22,12 @@ Add the code below to `build.gradle` in your project's directory.
 
 ```groovy
 buildscript {
-  repositories {
-    maven {
-      url 'https://raw.github.com/lfridael/dynamic-extensions-for-alfresco/mvn-repo/'
-    }
-  }
-  dependencies {
-    classpath group: 'nl.runnable.alfresco.dynamicextensions', name: 'gradle-plugin', version: '1.0.0.M5-SNAPSHOT'
-  }
+  repositories { maven { url 'https://raw.github.com/lfridael/dynamic-extensions-for-alfresco/mvn-repo/' } }
+  dependencies { classpath 'nl.runnable.alfresco.dynamicextensions:gradle-plugin:1.0.0.M5' }
 }
 ```
 
-This ensures makes the Alfresco Dynamic Extension plugin is available to the Gradle build. You may have noticed that plugin the points to a SNAPSHOT dependency. There is no proper release yet, as the plugin is currently under development.
+This ensures makes the Alfresco Dynamic Extension plugin is available to the Gradle build.
 
 Next, apply the plugin to your project:
 
@@ -54,22 +48,32 @@ By default the Java plugin uses the Maven standard directory layout for Java pro
 
 You can reconfigure the directory layout any way you want, however.
 
-### Example extension code
+## Adding Spring annotation dependencies
+
+To Spring's `@Component` and `@Autowired` annotations for bean creation and dependency injection:
+
+```groovy
+dependencies { 
+  compile('org.springframework:spring-beans:3.0.0.RELEASE') { transitive = false }
+}
+```
+
+The next version of the Gradle plugin will add this Spring dependency automatically. For now, you'll have to add it manually.
+
+> Previously, Dynamic Extensions favoured the use of `@javax.annotations.ManagedBean` and `@javax.inject.Inject` Classes for these annotations are still shipped with milestone 5, but will be removed in milestone 6. (The reason for removing the `javax` annotations is that there's no real need for adding libraries for functionality that is already available through the Spring libraries.)
+
+## Example extension code
 
 There aren't many Dynamic Extension examples yet; more will be coming soon. Look into these projects for code examples:
 
 * <a href="https://github.com/lfridael/example-dynamic-extension">Example Dynamic Extension</a>
-* <a href="https://github.com/lfridael/vault/tree/master/vault-api">Vault API</a> (still a Maven project)
-* <a href="https://github.com/lfridael/dynamic-extensions-for-alfresco/tree/master/control-panel">Dynamic Extensions control panel</a> (also a Maven project)
+* <a href="https://github.com/lfridael/groovy-dynamic-extension">Example Groovy Dynamic Extension</a>, explains how to write extensions using the Groovy 2 runtime.
+* <a href="https://github.com/lfridael/backstage">Backstage</a>, a framework for running background tasks in Alfresco repositories
+* <a href="https://github.com/lfridael/frontstage">Frontstage</a>, access Alfresco repositories through JavaScript clients.
 
 ## Optional: specifying dependency versions
 
-The Gradle plugin adds compile-time dependencies on Alfresco, Spring Surf Web Scripts and Dynamic Extensions.  
-
-The plugin configures the project to obtain the dependencies from the following Maven repositories:
-
-* The Alfresco repository at <a href="https://maven.alfresco.com/">maven.alfresco.com</a>
-* Dynamic Extensions Maven repository at Github.
+The Gradle plugin adds compile dependencies on Alfresco, Spring Surf Web Scripts and Dynamic Extensions. These dependencies are declared non-transitive, meaning that second-level (and beyond) dependencies such as Commons Logging are left out of the compile classpath.
 
 Change the versions of the dependencies as follows:
 
@@ -77,9 +81,8 @@ Change the versions of the dependencies as follows:
 // The versions shown here are actually the defaults.
 useAlfrescoVersion('4.0.e')
 useSurfVersion('1.2.0-M3')
-useDynamicExtensionsVersion('1.0.0.M4')
+useDynamicExtensionsVersion('1.0.0.M5')
 ```
-
 
 ## Build the project
 
@@ -97,11 +100,13 @@ gradle clean build --daemon
 
 The bundle JAR is placed in `build/libs`.
 
+You can now use the Dynamic Extensions Control Panel to install the bundle manually. See the last section of this page for information on the Control Panel.
+
 ## Installing the bundle during the build cycle
 
 The Gradle plugin adds an `installBundle` task for installing the bundle during the build cycle.
 
-> The `installBundle` task depends on the standard `build` task from the Java plugin. In other words: `installBundle` makes `build` optional.
+> The `installBundle` task depends on the standard `build` task from the Java plugin. In other words: `installBundle` automatically executes `build`.
 
 Add this to `build.gradle`:
 
@@ -115,7 +120,7 @@ installBundle {
 }
 ```
 
-This approach uses the REST API, hence the need for authentication.
+This approach uses the Bundle REST API, which requires an admin-level account.
 
 Invoke the `installBundle` task and pass the username and password through the `-P` command-line options:
 
@@ -123,40 +128,19 @@ Invoke the `installBundle` task and pass the username and password through the `
 gradle clean installBundle -Pusername=... -Ppassword=...
 ```
 
-Using command-line options is just one way of providing the username and password to `installBundle`. (In this example `username` and `password` are simply properties of the Gradle `Project` object.)
-
-### Alternative: have the Gradle plugin install the bundle through the filesystem
-
-> It's not recommended to install bundles through both the REST API and the filesystem at the same time. OSGI does not allow the installation of duplicate bundles, so one bundle will overwrite the other.
-
-```groovy
-installBundle {
-  // Note: the Control Panel shows the location of the bundle install directory.
-  toDirectory('/path/to/bundle/install/directory')
-}
-```
-
-## Fine-tuning bundle settings
-
-Fine-tuning bundle settings is optional, but recommended:
-
-```groovy
-version = '1.0.SNAPSHOT'
-// The plugin adds a 'bundle' object for configuring OSGi bundle settings:
-bundle.name = 'My extension'
-bundle.description = 'A more elaborate description...'
-```
+> Using the `-P` command-line option is just one way of providing the username and password to `installBundle`. In this example `username` and `password` become properties of the Gradle `Project` object.
 
 ## Planned features for the Gradle plugin
 
-* Create a standalone AMP file use in production. The idea behind using an AMP is to line up the use of Dynamic Extensions with standard Alfresco application management practices.
-* Support for writing Alfresco repository extensions in Groovy.
+* Build option for creating standalone AMP files from Dynamic Extension projects. The idea behind using an AMP is to line up the use of Dynamic Extensions with standard Alfresco application management practices.
+* Different API for specifying Alfresco and Dynamic Extensions dependencies.
+* Factor out bundle installation into separate plugin.
 
-## Manully installing the bundle through the Control Panel
+## Manully installing OSGi bundles through the Control Panel
 
-Dynamic Extensions also has a Control Panel interface for managing extensions.
+Aside from the Bundle REST API, Dynamic Extensions also offers a Control Panel UI for managing extensions.
 
-Assuming a standard Alfresco Community installation, with Dynamic Extensions installed, you can access the Control Panel here:
+Assuming a standard Alfresco Community installation with Dynamic Extensions installed you can access the Control Panel here:
 <a href="http://localhost:8080/alfresco/service/dynamic-extensions/">http://localhost:8080/alfresco/service/dynamic-extensions/</a>
 
 <img src="dynamic-extensions-control-panel.png" alt="Dynamic Extensions Control Panel" width="986" height="914"></img>
@@ -164,7 +148,7 @@ Assuming a standard Alfresco Community installation, with Dynamic Extensions ins
 You can install the bundle either by:
 
 * Uploading the bundle through the Control Panel interface.
-* Manually copying the bundle to the bundle installation directory. (The Control Panel shows the location.)
+* Manually copying the bundle to the bundle installation directory. (The Control Panel shows the location.) 
 
 ## Summary of bundle installation options
 
