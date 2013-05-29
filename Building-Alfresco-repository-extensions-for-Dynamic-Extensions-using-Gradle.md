@@ -48,9 +48,22 @@ By default the Java plugin uses the Maven standard directory layout for Java pro
 
 You can reconfigure the directory layout any way you want, however.
 
+## Optional: specifying Alfresco API and Dynamic Extensions versions
+
+Change the versions of the Alfresco API and Dynamic Extensions as follows:
+
+```groovy
+// The versions shown here are the defaults as of 1.0.0.M5
+useAlfrescoVersion('4.0.e')
+useSurfVersion('1.2.0-M3')
+useDynamicExtensionsVersion('1.0.0.M5')
+```
+
+The Gradle plugin automatically adds compile dependencies on Alfresco, Spring Surf Web Scripts and Dynamic Extensions. These dependencies are declared non-transitive, meaning that second-level (and beyond) dependencies such as Commons Logging are left out of the compile classpath.
+
 ## Adding Spring annotation dependencies
 
-To Spring's `@Component` and `@Autowired` annotations for bean creation and dependency injection:
+To use Spring's `@Component` and `@Autowired` annotations for bean creation and dependency injection, add the following dependency:
 
 ```groovy
 dependencies { 
@@ -70,19 +83,6 @@ There aren't many Dynamic Extension examples yet; more will be coming soon. Look
 * <a href="https://github.com/lfridael/groovy-dynamic-extension">Example Groovy Dynamic Extension</a>, explains how to write extensions using the Groovy 2 runtime.
 * <a href="https://github.com/lfridael/backstage">Backstage</a>, a framework for running background tasks in Alfresco repositories
 * <a href="https://github.com/lfridael/frontstage">Frontstage</a>, access Alfresco repositories through JavaScript clients.
-
-## Optional: specifying dependency versions
-
-The Gradle plugin adds compile dependencies on Alfresco, Spring Surf Web Scripts and Dynamic Extensions. These dependencies are declared non-transitive, meaning that second-level (and beyond) dependencies such as Commons Logging are left out of the compile classpath.
-
-Change the versions of the dependencies as follows:
-
-```groovy
-// The versions shown here are actually the defaults.
-useAlfrescoVersion('4.0.e')
-useSurfVersion('1.2.0-M3')
-useDynamicExtensionsVersion('1.0.0.M5')
-```
 
 ## Build the project
 
