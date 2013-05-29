@@ -4,9 +4,9 @@ This page explains how to build Alfresco repository extensions for Dynamic Exten
 
 ## Alfresco Dynamic Extension Gradle plugin
 
-Dynamic Extensions offers a convenient Gradle plugin for managing projects that create Java and Groovy-based Alfresco repository extensions.
+Dynamic Extensions offers a convenient Gradle plugin for managing Java (or Groovy) projects that create Alfresco repository extensions.
 
-The Gradle plugin offers the following features:
+The Gradle plugin has the following features:
 
 * Automatically add compile dependencies on the Alfresco API and Dynamic Extensions libraries.
 * Configure OSGi settings to resolve potential classloading problems when generating CGLIB proxies. (Spring uses CGLIB under the hood to implement AOP and `@Configuration`, for example.)
