@@ -67,11 +67,11 @@ To use Spring's `@Component` and `@Autowired` annotations for bean creation and 
 
 ```groovy
 dependencies { 
-  compile('org.springframework:spring-beans:3.0.0.RELEASE') { transitive = false }
+  compile('org.springframework:spring-context:3.0.0.RELEASE')
 }
 ```
 
-The next version of the Gradle plugin will add this Spring dependency automatically. For now, you'll have to add it manually.
+The next version of the Gradle plugin will add this Spring dependency automatically. For now, you'll have to define it manually.
 
 > Previously, Dynamic Extensions favoured the use of `@javax.annotations.ManagedBean` and `@javax.inject.Inject` Classes for these annotations are still shipped with milestone 5, but will be removed in milestone 6. (The reason for removing the `javax` annotations is that there's no real need for adding libraries for functionality that is already available through the Spring libraries.)
 
