@@ -5,7 +5,7 @@ Basic webscript sample
 @Component
 @WebScript
 @Authentication(AuthenticationType.USER)
-public class Admin extends TemplateScript {
+public class NodeScript {
     @Autowired NodeService nodeService;
 
     @Uri(value = "/nodename")
@@ -19,7 +19,7 @@ public class Admin extends TemplateScript {
 * `@Component` registers our webscript as a Spring bean. This is the basic requirement for any webscript.
 * `@WebScript` tags this instance as a webscript and allows you to set a description and family. (similar to the .desc.xml)
 * `@Uri` defines individual webscript endpoints which by default are set to accept http GET calls.
-* `@RequestParam` allows you bind http parameters (?noderef=workspace...) to uri method parameters. The parameter name is by default deduced via reflection (debug compile required). Support data conversions are:
+* `@RequestParam` allows you bind http parameters (?noderef=workspace...) to uri method parameters. The parameter name is by default deduced via reflection (debug compile required). Supported data conversions are:
     * String
     * String[]
     * Long
@@ -65,7 +65,7 @@ The `@Attribute` annotation is used in 2 ways:
 ```java
 public abstract class MyAbstractController {
     @Attribute
-    JSONWriter jsonWriter(WebScriptResponse response) {
+    protected JSONWriter jsonWriter(WebScriptResponse response) {
        return new JSONWriter(response.getWriter());
     }
 }
@@ -112,7 +112,7 @@ By returning a `Map` from your controller, the framework knows to look for a mat
 ```java
 @Component @WebScript
 public class Sample {
-@Uri(“/hello/{name}”)
+    @Uri(“/hello/{name}”)
     public Map<String,Object> sayHello(@UriVariable String name) {
         Map<String,Object> model = new HashMap<String,Object>();
         
@@ -128,7 +128,7 @@ The template is expected to reside in the same package and the name is construct
 
 If you do not provide a template with the correct name, the expected path + name will be printed in the output.
 
-You can also define a explicit template path using `@ResponseTemplate`. With this annotation set on the method, a template will be used despite the return type. (Map no longer required)
+You can also define an explicit template path using `@ResponseTemplate`. With this annotation set on the method, a template will be used despite the return type. (Map no longer required)
 
 As a final note, you can also inject the model:
 
@@ -138,7 +138,7 @@ public void sayHello(@Model Map<String,Object> model) {
 }
 ```
 
-This can be very useful in combination with `@Attribute`.
+This can be very useful in combination with `@Before` handlers. (provide default model data)
 
 Error templates
 ---------------
