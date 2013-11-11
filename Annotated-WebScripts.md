@@ -54,7 +54,7 @@ Attribute providers are based on Spring MVC. It allows you to register your own 
 If you often need a state-full object inside your uri handling methods, you can create an Attribute prodiver method for it.
 These provider methods can in turn receive dependencies via their method parameters.
 
-This example shows how you can define a reusable JSONWriter provider for all controller classes that extend an abstract class.
+This example shows how you can define a reusable JSONOutput provider for all controller classes that extend an abstract class.
 
 Other examples might be request or response helper classes that offer convenience methods on top of the request or response.
 
@@ -65,8 +65,23 @@ The `@Attribute` annotation is used in 2 ways:
 ```java
 public abstract class MyAbstractController {
     @Attribute
-    protected JSONWriter jsonWriter(WebScriptResponse response) {
-       return new JSONWriter(response.getWriter());
+    protected JSONOutput jsonOutput(final WebScriptResponse response) throws IOException {
+        return new JSONOutput(response);
+    }
+
+    protected class JSONOutput {
+        private final WebScriptResponse response;
+
+        public JSONOutput(WebScriptResponse response) {
+            this.response = response;
+        }
+
+        public JSONWriter getWriter() throws IOException {
+            response.setContentType("application/json");
+            response.setContentEncoding("utf-8");
+            response.setHeader("Cache-Control", "no-cache");
+            return new JSONWriter(response.getWriter());
+        }
     }
 }
 ```
@@ -74,7 +89,8 @@ public abstract class MyAbstractController {
 ```java
 public class TimeController extends MyAbstractController {
     @Uri(“/time”)
-    public void sayHello(@Attribute JSONWriter json) {
+    public void sayHello(@Attribute JSONOutput jsonOutput) {
+        JSONWriter json = jsonOutput.getWriter();
         json.object()
                 .key("time").value(System.currentTimeMillis())
             .endObject();
