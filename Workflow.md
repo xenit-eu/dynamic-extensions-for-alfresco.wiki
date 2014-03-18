@@ -30,7 +30,7 @@ In your bpmn20.xml, define a service class:
 </serviceTask>
 ```
 
-The important elements are the `activiti:class` and the `componentId`.
+The important elements are the `activiti:class` and the `componentId` activiti field.
 The DelegateTask will look for a Spring component with a bean id matching the componentId and implementing the activiti `JavaDelegate` interface.
 
 Note that activiti has no knowlegde of dynamic extensions, so there is no scoping when it comes to looking for a matching component.
