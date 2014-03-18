@@ -10,6 +10,13 @@ A more modular and dynamic way of providing dependencies is by deploying the dep
 However not any jar file can be deployed as a bundle. It needs to have an OSGi manifest.
 Many of the common Java libraries come with a compliant manifest, but not all.
 
+Since version 1.0 of Dynamic Extensions, the control panel will attempt to auto-transform any regular jar file your upload into a valid OSGi bundle.
+(BND is used behind the scenes)
+
+The filename is used as a Symbolic-Name. (required for OSGi)
+
+Should you want to perform this manually, (to get more control), you can use the BND tools manually.
+
 Let's take JUnit as an example. Upload the junit jar using <http://localhost:8080/alfresco/service/dynamic-extensions/bundles>.
 The operation will fail with:
 ```
