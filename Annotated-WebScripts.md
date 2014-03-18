@@ -98,6 +98,31 @@ public class TimeController extends MyAbstractController {
 }
 ```
 
+In addition, your can provide your own type based attribute resolvers.
+Let's say we want to able to add JsonObject to are Uri method arguments so that it would contain a JSON POST body:
+```java
+@Component
+public class JsonObjectArgumentResolver extends AbstractTypeBasedArgumentResolver<JSONObject> {
+    @Override
+    protected Class<?> getExpectedArgumentType() {
+        return JSONObject.class;
+    }
+
+    @Override
+    protected JSONObject resolveArgument(WebScriptRequest request, WebScriptResponse response) {
+        try {
+            return new JSONObject(request.getContent().getContent());
+        } catch (Exception e) {
+            return null;
+        }
+    }
+}
+```
+
+By annotating the resolver as a Spring bean (@Component), it becomes available to all webscripts in the same extension.
+
+If your want the resolver to be available across all extensions, register it as a OSGi service. (@OsgiService)
+
 Multipart
 ---------
 
@@ -107,7 +132,7 @@ Using `Content`
 ```java
 @Uri(“/upload”)
 public void uploadContent(Content content, @Header(“Content-Type”) String cType) {
-	content.getInputStream();
+    content.getInputStream();
 }
 ```
 
@@ -116,7 +141,7 @@ or a regular `File`
 ```java
 @Uri(“/upload”)
 public void uploadContent(File file) {
-	file.isFile();
+    file.isFile();
 }
 ```
 
@@ -186,6 +211,75 @@ Any generic initialization can be put in WebScript initialization method, marked
 Serving static resources
 ------------------------
 
-For now, have a look at the `nl.runnable.alfresco.controlpanel.Resources` (control-panel module) class for an example of how to serve your .js,.css files from a dynamic extension.
+You can package your resources in your extension jar file. 
+To make these resources available to browsers, we can override the template resource webscript.
 
-The `AbstractBundleResourceHandler` will be moved to a separate module in the future. You can import the control-panel bundle or simply copy-paste until then.
+Two methods must be implemented:
+* handleResources: the actual webscript url hook, the uri will determine the base url for all your resources
+* getBundleEntryPath: translate resource uris to the path inside your jar
+
+```java
+@Component
+@WebScript
+@Authentication(AuthenticationType.NONE)
+public class Resources extends AbstractBundleResourceHandler {
+    private final String packagePath = this.getClass().getPackage().getName().replace('.', '/');
+
+    @Uri(value = "/my-extension/resources/{path}", formatStyle = FormatStyle.ARGUMENT)
+    public void handleResources(@UriVariable final String path, final WebScriptResponse response) throws IOException {
+        handleResource(path, response);
+    }
+
+    @Override
+    protected String getBundleEntryPath(final String path) {
+        return String.format("%s/%s", packagePath, path);
+    }
+}
+```
+
+So say that your resources are in `src/main/resources/my-extension/js/*`, the example above would serve those resources at 
+`/alfresco/service/my-extension/js/*`
+(on condition that `Resources` is located in the `my-extension` package)
+
+The `handleResources` method is a good place to setup custom caching strategies.
+
+Resolutions
+-----------
+
+So far, the output of a webscript was either handled manually (using response argument) or by returning a model from the controller method.
+
+In order to improve control flow and enable reuse of output strategies, you can use/implement resolutions.
+
+All webscript Uri methods can return an implementation of `com.github.dynamicextensionsalfresco.webscripts.resolutions.Resolution`.
+
+This is a simple interface, capable of handling a webrequest by itself:
+
+```java
+public interface Resolution {
+    void resolve(final AnnotationWebScriptRequest request, final AnnotationWebscriptResponse response,
+                 final ResolutionParameters params) throws Exception;
+}
+```
+
+Whenever your return a model from your Uri method, you're implicitly returning a `TemplateResolution` from your method.
+
+The power of a Resoluton comes with reuse:
+if your webscript needs to output JSON, you can return an anonymous implementation of `JsonWriterResolution`:
+
+java
+```
+@Uri("/api/hello")
+public Resolution sayHello() {
+  return new JsonWriterResolution() {
+    void writeJson(JSONWriter jsonWriter) throws JSONException {
+      jsonWriter.object()
+        .key("message").value("hello")
+        .endObject();
+    }
+  };
+}
+```
+
+If you want to use another Json serialisation library, create a new subclass of `JsonResolution`.
+
+Because resolutions are returned, they automatically control the flow of your Uri method.
