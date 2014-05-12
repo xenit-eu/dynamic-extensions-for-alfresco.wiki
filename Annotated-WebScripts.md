@@ -222,6 +222,7 @@ Two methods must be implemented:
 @Component
 @WebScript
 @Authentication(AuthenticationType.NONE)
+@Transaction(TransactionType.NONE)
 public class Resources extends AbstractBundleResourceHandler {
     private final String packagePath = this.getClass().getPackage().getName().replace('.', '/');
 
