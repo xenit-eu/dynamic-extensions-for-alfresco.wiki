@@ -51,7 +51,7 @@ If exactly 1 `IReplicator` implementation is published using the `@OsgiService` 
 
 In some scenarios, you can have multiple implementations for a service running at the same time. (ie. lucene & solr)
 
-We then a more specific filter, when defining both components.
+We now need a more specific filter, to link both components.
 
 ## Publication
 Add extra details to the service publication:
