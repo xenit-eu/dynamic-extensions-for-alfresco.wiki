@@ -79,3 +79,11 @@ public class LuceneSearch implements SearchService {}
 
 # Update filter at runtime
 You can update the configured filter at runtime, by casting the proxy to a `FilterModel`.
+
+# Classloader constraints
+As Alfresco's classloader is the parent of all extension classloaders, classes defined in the web application classpath (WEB-INF/lib or WEB-INF/classes) are visible to both. Classes implemented within an extension, are only visible to that extension (or other extensions), not to Alfresco.
+
+For this reason, you should provide your proxy interfaces (IReplicator) to the webapp classpath. (deployed via regular AMP file)
+Of course, if you're using interfaces defined by Alfresco, the JDK or WEB-INF/lib libraries, this is already the case.
+
+The implementation classes can remain inside your extension.
