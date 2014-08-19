@@ -68,11 +68,7 @@ public class LuceneSearch implements SearchService {}
       <value>SearchService</value>
     </list>
   </property>
-  <property name="filter">
-    <bean class="org.apache.felix.framework.FilterImpl">
-      <constructor-arg><value>(&amp;(objectClass=SearchService)(transactional=true))</value></constructor-arg>
-    </bean>
-  </property>
+  <property name="filterString" value="(&amp;(objectClass=SearchService)(transactional=true))"/>
 </bean>
 ```
 **objectClass** selects by implemented interface
