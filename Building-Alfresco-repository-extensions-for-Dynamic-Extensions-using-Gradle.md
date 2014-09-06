@@ -146,7 +146,7 @@ task installDependencies(type: InstallBundle) {
 }
 ```
 
-## Package dynamic extensions as AMP file:
+## Package dynamic extensions as AMP file
 
 Gradle makes this straightforward:
 
@@ -181,52 +181,6 @@ You can install the bundle either by:
 
 * Uploading the bundle through the Control Panel interface.
 * Manually copying the bundle to the bundle installation directory. (The Control Panel shows the location.) 
-
-## Summary of bundle installation options
-
-<table>
-	<thead>
-		<tr>
-			<th>Method</th>
-			<th>Means</th>
-			<th>Bundle stored in</th>
-		</tr>
-	</thead>
-	<tbody>
-		<tr>
-			<td>Gradle plugin</td>
-			<td>
-				<code>
-				installBundle { toRepository(username: 'username', password: 'password') }
-				</code>
-			</td>
-			<td>Repository</td>
-		</tr>
-		<tr>
-			<td>Gradle plugin</td>
-			<td>
-				<code>
-				installBundle { toDirectory('/path/to/bundle/install/directory') }
-				</code>
-			</td>
-			<td>Filesystem</td>
-		</tr>
-		<tr>
-			<td>Control Panel</td>
-			<td>
-				Upload bundle file on 'Bundles' page.
-			</td>
-			<td>Repository</td>
-		</tr>
-		<tr>
-			<td>Filesystem</td>
-			<td>
-				Copy the bundle manually to the bundle install directory.
-			</td>
-			<td>Filesystem</td>
-		</tr>
-	</tbody>
-</table>
 
 ## CallWebScript
 
