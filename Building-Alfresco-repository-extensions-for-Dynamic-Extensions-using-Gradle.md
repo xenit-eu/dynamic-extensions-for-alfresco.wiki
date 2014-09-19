@@ -2,6 +2,8 @@ This page explains how to build Alfresco repository extensions for Dynamic Exten
 
 > <a href="http://www.gradle.org/get-started">Get started</a> with Gradle if you're not familiar with it yet.
 
+> The 1.1 release of the Gradle plugin is built for Gradle > 2.0, more particulary, Groovy > 2, if you cannot upgrade Gradle, consider updating the plugin classpath as described in [#102](../issues/102).
+
 ## Alfresco Dynamic Extension Gradle plugin
 
 Dynamic Extensions offers a convenient Gradle plugin for managing Java (or Groovy) projects that create Alfresco repository extensions.
