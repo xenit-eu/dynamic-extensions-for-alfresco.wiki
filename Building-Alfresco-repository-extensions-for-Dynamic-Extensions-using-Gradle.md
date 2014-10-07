@@ -140,7 +140,9 @@ configurations {
 dependencies {
   compile 'javax.servlet:servlet-api:2.5'
 
-  install 'org.scala-lang:scala-library:2.10.3' // our custom scope
+  install('org.scala-lang:scala-library:2.10.3') { // 'install' is our custom scope
+    transitive = false // avoid installing transitives
+  }
 }
 
 task installDependencies(type: InstallBundle) {
