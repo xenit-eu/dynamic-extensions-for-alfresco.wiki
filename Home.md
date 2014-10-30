@@ -1,1 +1,1 @@
-# Dynamic extensions for Alfresco documentation
+### Dynamic extensions for Alfresco documentation
