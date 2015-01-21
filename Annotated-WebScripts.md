@@ -130,7 +130,7 @@ There are 2 ways to handle uploads:
 
 Using `Content`
 ```java
-@Uri(“/upload”)
+@Uri(“/upload”, multipartProcessing = true)
 public void uploadContent(Content content, @Header(“Content-Type”) String cType) {
     content.getInputStream();
 }
@@ -139,7 +139,7 @@ public void uploadContent(Content content, @Header(“Content-Type”) String cT
 or a regular `File`
 
 ```java
-@Uri(“/upload”)
+@Uri(“/upload”, multipartProcessing = true)
 public void uploadContent(File file) {
     file.isFile();
 }
