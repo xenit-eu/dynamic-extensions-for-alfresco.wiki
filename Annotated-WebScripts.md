@@ -123,8 +123,8 @@ By annotating the resolver as a Spring bean (@Component), it becomes available t
 
 If your want the resolver to be available across all extensions, register it as a OSGi service. (@OsgiService)
 
-Multipart
----------
+Multipart uploads
+-----------------
 
 There are 2 ways to handle uploads:
 
