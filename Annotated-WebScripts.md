@@ -19,7 +19,7 @@ public class NodeScript {
 * `@Component` registers our webscript as a Spring bean. This is the basic requirement for any webscript.
 * `@WebScript` tags this instance as a webscript and allows you to set a description and family. (similar to the .desc.xml)
 * `@Uri` defines individual webscript endpoints which by default are set to accept http GET calls.
-* `@RequestParam` allows you bind http parameters (?noderef=workspace...) to uri method parameters. The parameter name is by default deduced via reflection (debug compile required). Supported data conversions are:
+* `@RequestParam` allows you bind http parameters (?noderef=workspace...) to uri method parameters. The parameter name is by default deduced via reflection (debug compile required). By default the parameter is required, you can make a parameter optional by using `@RequestParam(required = false)`. Supported data conversions are:
     * String
     * String[]
     * Long
