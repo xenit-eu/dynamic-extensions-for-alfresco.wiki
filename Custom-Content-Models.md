@@ -3,7 +3,7 @@ Dynamic Extensions provides a convenient way of registering custom content model
 
 To have XML content models registered automatically, place them in this location in your extension:
 
-<code>/META-INF/alfresco/models</code> <a href="https://github.com/lfridael/dynamic-extensions-for-alfresco/tree/master/example-dynamic-extension/src/main/resources/META-INF/alfresco/models">See example project</a>
+<code>/META-INF/alfresco/models</code> <a href="https://github.com/laurentvdl/example-dynamic-extension/tree/master/src/main/resources/META-INF/alfresco/models">See example project</a>
 
 When Dynamic Extensions installs an extension it scans for the presence of XML files in this folder and registers the content models with the Data Dictionary. It subsequently unregisters the content models from the Data Dictionary when it uninstalls an extension.
 
