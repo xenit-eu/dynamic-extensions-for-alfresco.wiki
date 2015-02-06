@@ -284,3 +284,22 @@ public Resolution sayHello() {
 If you want to use another Json serialisation library, create a new subclass of `JsonResolution`.
 
 Because resolutions are returned, they automatically control the flow of your Uri method.
+
+Resetting the Webscript index
+-----------------------------
+
+Dynamic extensions promises hot reloading of all changes, but for 2 scenarios, resetting the webscript index at `/alfresco/service/` will be required:
+
+### Accessed url before webscript was deployed
+
+The Alfresco webscript index keeps a cache that maps urls to a webscript implementation.
+
+Even when no webscript can be found, a cache entry is created, so Alfresco knows not to keep looking for a webscript implementation, but can simply return `404`. (Alfresco assumes webscripts are not hot deployed)
+
+This means that if you access say `/alfresco/service/helloworld` before any extension is deployed, that url will always result in a `404` until you reset the index.
+
+### Updating the formatStyle
+
+The formatStyle has an impact on uri parsing (EXTENSION style) and is stored as part of that strategy in the webscript index cache.
+
+So if you deploy a webscript with uri `/resources/{path}` using formatStyle.EXTENSION (default) first and then correct the formatStyle, you also need to reset the index to get the correct behaviour.
