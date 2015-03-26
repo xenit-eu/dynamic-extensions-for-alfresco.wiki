@@ -10,7 +10,7 @@ Dynamic Extensions offers a convenient Gradle plugin for managing Java (or Groov
 
 The Gradle plugin has the following features:
 
-* Automatically add compile dependencies on the Alfresco API and Dynamic Extensions libraries.
+* Automatically add compile dependencies for Dynamic Extensions libraries.
 * Configure OSGi settings to resolve potential classloading problems when generating CGLIB proxies. (Spring uses CGLIB under the hood to implement AOP and `@Configuration`, for example.)
 * Hot-deploy extensions to Dynamic Extensions-enabled Alfresco repositories during the build cycle.
 
