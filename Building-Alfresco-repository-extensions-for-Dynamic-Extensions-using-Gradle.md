@@ -62,8 +62,9 @@ To override dependency versions or your local test repository, add this configur
 alfrescoDynamicExtensions {
     repository {
         endpoint {
-            host = 'localhost'
-            port = '8080'
+            host = project.hasProperty('host') ? project.host : 'localhost'
+            port = project.hasProperty('port') ? project.port : '8080'
+            protocol = project.hasProperty('protocol') ? project.protocol : 'http'
             serviceUrl = '/alfresco/service'
         }
         authentication {
