@@ -82,7 +82,7 @@ jar {
 ```
 _it is important to keep the '*', as it will be replaced by packages detected by the BND tool_
 
-### resort the a wildcard (untested)
+### resort to a wildcard (untested)
 ```groovy
 jar {
     manifest {
