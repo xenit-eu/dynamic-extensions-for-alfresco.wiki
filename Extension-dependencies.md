@@ -1,3 +1,5 @@
+## Extension classpath
+
 Dynamic extensions can use any library present in Alfresco's webapp classpath. (not tomcat shared)
 
 When you first install dynamic extensions, it scans the webapp classpath for libraries and stores the results in the repository. (for performance)
@@ -61,3 +63,31 @@ We can now finally deploy junit-osgi.jar and extensions using the junit classes.
 A final benefit is the isolation towards Alfresco: none of the deployed OSGi libraries will be visible to Alfresco and thus we can safely deploy newer versions of eg. Guava without conflicting with Alfresco code dependencies.
 
 You can avoid the use of **bnd** by first checking the Spring bundle repository: <http://ebr.springsource.com/repository/app/>. They host OSGi versions of many popular Java libraries.
+
+## ClassNotFoundException
+
+When using libraries such as Hibernate or Spring's @Configuration support, you may encounter `ClassNotFoundException`. (ie. references to cglib)
+
+The reason for this is dynamic loading of classes that the bnd tool can not detect from your compiled .class files.
+
+There are 2 solutions to this:
+
+### add an explicit Import-Package to your buildfile:
+```groovy
+jar {
+    manifest {
+        instruction 'Import-Package', 'org.springframework.cglib.core;resolution:=optional,*'
+    }
+}
+```
+_it is important to keep the '*', as it will be replaced by packages detected by the BND tool_
+
+### resort the a wildcard (untested)
+```groovy
+jar {
+    manifest {
+        instruction 'DynamicImport-Package', '*'
+    }
+}
+```
+_this means you loose control over which versions of libraries you use and a slight performance decrease_
