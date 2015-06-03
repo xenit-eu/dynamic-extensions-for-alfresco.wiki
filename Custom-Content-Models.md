@@ -1,3 +1,5 @@
+# Models
+
 ## Development
 Dynamic Extensions provides a convenient way of registering custom content models with the Alfresco Data Dictionary. (See the <a href="http://wiki.alfresco.com/wiki/Data_Dictionary_Guide">Data Dictionary Guide</a> for more info on content models.)
 
@@ -30,3 +32,9 @@ Simply create the above bean in your extension.
 This implementation will register your model xml files in the Data Dictionary. This means they will always be present for any indexing processes.
 The downside is that you cannot make breaking changes to your model if it impacts repository data.
 (same behaviour as manual upload to Data Dictionary / Models)
+
+# Translations
+
+As of DE 1.3, you can provision your model translation files (.properties) in the `/META-INF/alfresco/messages` path of your extension jar.
+
+Any property files in this path will be stored in the `Data Dictionary / Messages` repository folder and registered with the Alfresco `MessageService`.
