@@ -24,7 +24,7 @@ In your bpmn20.xml, define a service class:
 <serviceTask id="myCustomService" name="DoSomethingDynamic" activiti:class="com.github.dynamicextensionsalfresco.workflow.activiti.DelegateTask">
   <extensionElements>
     <activiti:field name="componentId">
-      <activiti:string><![CDATA[myextension.doSomething]]></activiti:string>
+      <activiti:string><![CDATA[myextension.someComponent]]></activiti:string>
     </activiti:field>
   </extensionElements>
 </serviceTask>
@@ -39,8 +39,50 @@ This means that you should take care of using a unique componentId. You can do t
 Here is the complete example:
 
 ```java
-@Component("myextension.doSomething")
+@Component("myextension.someComponent")
 public class DoSomething implements JavaDelegate {
   public void execute(DelegateExecution execution) {}
+}
+```
+
+Task listeners
+--------------
+
+Task listeners can be used to add behaviour to the start or end of a workflow (user)task.
+
+The concept is very similar, in the extensionelements of a task:
+
+```xml
+<activiti:taskListener event="complete" class="com.github.dynamicextensionsalfresco.workflow.activiti.DelegateTaskListener">
+    <activiti:field name="componentId">
+        <activiti:string><![CDATA[myextension.someComponent]]></activiti:string>
+    </activiti:field>
+</activiti:taskListener>
+```
+
+```java
+@Component("myextension.someComponent")
+public class DoSomething implements TaskListener {
+  public void notify(DelegateTask delegateTask) {}
+}
+```
+
+Execution listener
+------------------
+
+And finally, listeners to be used for the execution level (workflow process):
+
+```xml
+<activiti:executionListener class="com.github.dynamicextensionsalfresco.workflow.activiti.DelegateExecutionListener" event="end">
+    <activiti:field name="componentId">
+        <activiti:string><![CDATA[myextension.someComponent]]></activiti:string>
+    </activiti:field>
+</activiti:executionListener>
+```
+
+```java
+@Component("myextension.someComponent")
+public class DoSomething implements ExecutionListener {
+  public void notify(DelegateExecution delegateTask) {}
 }
 ```
