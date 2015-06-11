@@ -12,10 +12,13 @@ public class MyBootstrap implements InitializingBean {
   @Autowired
   protected ResourceHelper resourceHelper;
 
+  @Autowired
+  protected BootstrapService bootstrapService;
+
   public void afterPropertiesSet() {
     bootstrapService.deployResources(
           "osgibundle:/META-INF/alfresco/bootstrap/*.xml",
-          new RepositoryLocation(store, "/app:company_home/app:dictionary", SearchService.LANGUAGE_XPATH),
+          new RepositoryLocation(StoreRef.STORE_REF_WORKSPACE_SPACESSTORE, "/app:company_home/app:dictionary", SearchService.LANGUAGE_XPATH),
           new ContentCompareStrategy(resourceHelper),
           null, null, ContentModel.TYPE_CONTENT
     );
