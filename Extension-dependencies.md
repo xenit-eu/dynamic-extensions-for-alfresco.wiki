@@ -70,24 +70,6 @@ When using libraries such as Hibernate or Spring's @Configuration support, you m
 
 The reason for this is dynamic loading of classes that the bnd tool can not detect from your compiled .class files.
 
-There are 2 solutions to this:
+The Gradle plugin sets the `instruction 'DynamicImport-Package', '*'` by default since DE 1.3.
 
-### add an explicit Import-Package to your buildfile:
-```groovy
-jar {
-    manifest {
-        instruction 'Import-Package', 'org.springframework.cglib.core;resolution:=optional,*'
-    }
-}
-```
-_it is important to keep the '*', as it will be replaced by packages detected by the BND tool_
-
-### resort to a wildcard (untested)
-```groovy
-jar {
-    manifest {
-        instruction 'DynamicImport-Package', '*'
-    }
-}
-```
-_this means you loose control over which versions of libraries you use and a slight performance decrease_
+This means that, if you did not override the `Import-Package` instruction, the classes need to be added to the system classpath: `WEB-INF/lib`.
