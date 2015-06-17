@@ -208,42 +208,6 @@ Before
 
 Any generic initialization can be put in WebScript initialization method, marked with `@Before`. (inherited from superclasses)
 
-Serving static resources
-------------------------
-
-You can package your resources in your extension jar file. 
-To make these resources available to browsers, we can override the template resource webscript.
-
-Two methods must be implemented:
-* handleResources: the actual webscript url hook, the uri will determine the base url for all your resources
-* getBundleEntryPath: translate resource uris to the path inside your jar
-
-```java
-@Component
-@WebScript
-@Authentication(AuthenticationType.NONE)
-@Transaction(TransactionType.NONE)
-public class Resources extends AbstractBundleResourceHandler {
-    private final String packagePath = this.getClass().getPackage().getName().replace('.', '/');
-
-    @Uri(value = "/my-extension/resources/{path}", formatStyle = FormatStyle.ARGUMENT)
-    public void handleResources(@UriVariable final String path, final WebScriptResponse response) throws IOException {
-        handleResource(path, response);
-    }
-
-    @Override
-    protected String getBundleEntryPath(final String path) {
-        return String.format("%s/%s", packagePath, path);
-    }
-}
-```
-
-So say that your resources are in `src/main/resources/my-extension/js/*`, the example above would serve those resources at 
-`/alfresco/service/my-extension/js/*`
-(on condition that `Resources` is located in the `my-extension` package)
-
-The `handleResources` method is a good place to setup custom caching strategies.
-
 Resolutions
 -----------
 
