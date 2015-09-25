@@ -21,19 +21,11 @@ So Dynamic extensions contains a specific Delegate class that allows you to refe
 In your bpmn20.xml, define a service class:
 
 ```xml
-<serviceTask id="myCustomService" name="DoSomethingDynamic" activiti:class="com.github.dynamicextensionsalfresco.workflow.activiti.DelegateTask">
-  <extensionElements>
-    <activiti:field name="componentId">
-      <activiti:string><![CDATA[myextension.someComponent]]></activiti:string>
-    </activiti:field>
-  </extensionElements>
-</serviceTask>
+<serviceTask name="DoSomethingDynamic" activiti:delegateExpression="${example.dynamicextensions.testTask}/>
 ```
 
-The important elements are the `activiti:class` and the `componentId` activiti field.
-The DelegateTask will look for a Spring component with a bean id matching the componentId and implementing the activiti `JavaDelegate` interface.
+This will resolve the delegates expression to a component with that id.
 
-Note that activiti has no knowlegde of dynamic extensions, so there is no scoping when it comes to looking for a matching component.
 This means that you should take care of using a unique componentId. You can do this with the component annotation: `@Component("myextension.doSomething")`.
 
 Here is the complete example:
@@ -53,11 +45,7 @@ Task listeners can be used to add behaviour to the start or end of a workflow (u
 The concept is very similar, in the extensionelements of a task:
 
 ```xml
-<activiti:taskListener event="complete" class="com.github.dynamicextensionsalfresco.workflow.activiti.DelegateTaskListener">
-    <activiti:field name="componentId">
-        <activiti:string><![CDATA[myextension.someComponent]]></activiti:string>
-    </activiti:field>
-</activiti:taskListener>
+<activiti:taskListener event="complete" activiti:delegateExpression="${myextension.someComponent}"/>
 ```
 
 ```java
@@ -73,11 +61,7 @@ Execution listener
 And finally, listeners to be used for the execution level (workflow process):
 
 ```xml
-<activiti:executionListener class="com.github.dynamicextensionsalfresco.workflow.activiti.DelegateExecutionListener" event="end">
-    <activiti:field name="componentId">
-        <activiti:string><![CDATA[myextension.someComponent]]></activiti:string>
-    </activiti:field>
-</activiti:executionListener>
+<activiti:executionListener activiti:delegateExpression="${myextension.someComponent}" event="end"/>
 ```
 
 ```java
