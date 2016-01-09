@@ -1,4 +1,4 @@
-#Creating a simple 'new node' behaviour
+#Creating a behaviour
 ```java
 @Component
 @Behaviour
