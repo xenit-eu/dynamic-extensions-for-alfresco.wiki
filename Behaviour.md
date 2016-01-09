@@ -25,4 +25,4 @@ A more complex example can be found at https://github.com/laurentvdl/example-dyn
 #Behaviour troubleshooting
 
 ###optional behaviour metrics
-log4j.logger.com.github.dynamicextensionsalfresco.metrics=trace // log DE policy invocation timing 
+    log4j.logger.com.github.dynamicextensionsalfresco.metrics=trace // log DE policy invocation timing 
