@@ -23,7 +23,8 @@ This is where delegate expressions come in. They allow you to reference either a
 In your bpmn20.xml, define a service class:
 
 ```xml
-<serviceTask name="DoSomethingDynamic" activiti:delegateExpression="${example.dynamicextensions.testTask}"/>
+<serviceTask name="DoSomethingDynamic" 
+             activiti:delegateExpression="${example.dynamicextensions.testTask}"/>
 ```
 
 This will resolve the delegates expression to a component with that id.
