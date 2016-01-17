@@ -24,12 +24,12 @@ In your bpmn20.xml, define a service class:
 
 ```xml
 <serviceTask name="DoSomethingDynamic" 
-             activiti:delegateExpression="${myextension.doSomething}"/>
+             activiti:delegateExpression="${MyextensionSomeComponent}"/>
 ```
 
 This will resolve the delegates expression to a component with that id.
 
-This means that you should take care of using a unique componentId. You can do this with the component annotation: `@Component("myextension.doSomething")`.
+This means that you should take care of using a unique componentId. You can do this with the component annotation: `@Component("MyextensionSomeComponent")`.
 
 Here is the complete example:
 
@@ -48,11 +48,11 @@ Task listeners can be used to add behaviour to the start or end of a workflow (u
 The concept is very similar, in the extensionelements of a task:
 
 ```xml
-<activiti:taskListener event="complete" activiti:delegateExpression="${myextension.someComponent}"/>
+<activiti:taskListener event="complete" activiti:delegateExpression="${MyextensionSomeComponent}"/>
 ```
 
 ```java
-@Component("myextension.someComponent")
+@Component("MyextensionSomeComponent")
 public class DoSomething implements TaskListener {
   public void notify(DelegateTask delegateTask) {}
 }
@@ -64,11 +64,11 @@ Execution listener
 And finally, listeners to be used for the execution level (workflow process):
 
 ```xml
-<activiti:executionListener activiti:delegateExpression="${myextension.someComponent}" event="end"/>
+<activiti:executionListener activiti:delegateExpression="${MyextensionSomeComponent}" event="end"/>
 ```
 
 ```java
-@Component("myextension.someComponent")
+@Component("MyextensionSomeComponent")
 public class DoSomething implements ExecutionListener {
   public void notify(DelegateExecution delegateTask) {}
 }
