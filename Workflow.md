@@ -14,9 +14,11 @@ This means that unlike the standard workflow deployer bean, your workflow versio
 Service tasks
 -------------
 
-Activiti allows you to reference Java classes to handle automated workflow steps. However, referencing existing Spring beans is not an option.
+Activiti allows you to reference Java classes to handle automated workflow steps via a ServiceTask. This can either be a classname or a delegate expression.
 
-So Dynamic extensions contains a specific Delegate class that allows you to reference a Dynamic Extension component.
+When a classname is provided, an instance is simply instantited without any link to Spring.
+
+This is where delegate expressions come in. They allow you to reference either a global Spring bean or a component in a DE extension, provided the target component implements the correct interface.
 
 In your bpmn20.xml, define a service class:
 
