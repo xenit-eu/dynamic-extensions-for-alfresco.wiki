@@ -24,7 +24,7 @@ In your bpmn20.xml, define a service class:
 
 ```xml
 <serviceTask name="DoSomethingDynamic" 
-             activiti:delegateExpression="${example.dynamicextensions.testTask}"/>
+             activiti:delegateExpression="${myextension.doSomething}"/>
 ```
 
 This will resolve the delegates expression to a component with that id.
