@@ -103,11 +103,11 @@ public class CompleteListener implements TaskListener {
 
   public void setColor(FixedValue color) {
     this.color = color;
+  }
 
+  @Override public void notify(DelegateTask delegateTask) {
     String literal = color.getExpressionText();
     Object evaluated = color.getValue(delegateTask);
   }
-
-  @Override public void notify(DelegateTask delegateTask) {}
 }
 ```
