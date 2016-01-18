@@ -34,7 +34,7 @@ This means that you should take care of using a unique componentId. You can do t
 Here is the complete example:
 
 ```java
-@Component("myextension.someComponent")
+@Component("MyextensionSomeComponent")
 public class DoSomething implements JavaDelegate {
   public void execute(DelegateExecution execution) {}
 }
@@ -71,5 +71,43 @@ And finally, listeners to be used for the execution level (workflow process):
 @Component("MyextensionSomeComponent")
 public class DoSomething implements ExecutionListener {
   public void notify(DelegateExecution delegateTask) {}
+}
+```
+
+Extension elements
+------------------
+
+We can easily make reusable TaskListeners (or Delegates) by adding <activiti:field> to their definition.
+This essentially allows you to specify parameters.
+
+Take this workflow definition snippet:
+```xml
+<userTask id="reviewTask" name="Review proposal" activiti:formKey="wf:review">
+    <extensionElements>
+        <activiti:taskListener event="complete" delegateExpression="${TaskCompleteListener}">
+            <activiti:field name="color">
+                <activiti:string>purple</activiti:string>
+            </activiti:field>
+        </activiti:taskListener>
+    </extensionElements>
+</userTask>
+ 
+```
+
+We can match this in our Java code by adding a `org.activiti.engine.impl.el.FixedValue` field named color. Make sure to add both a private field and a setter.
+
+We can then read the parameter both literally or evaluated in the task or execution content:
+```java
+public class CompleteListener implements TaskListener {
+  private FixedValue color;
+
+  public void setColor(FixedValue color) {
+    this.color = color;
+
+    String literal = color.getExpressionText();
+    Object evaluated = color.getValue(delegateTask);
+  }
+
+  @Override public void notify(DelegateTask delegateTask) {}
 }
 ```
