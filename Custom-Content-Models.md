@@ -17,6 +17,31 @@ Dynamic Extensions assumes the XML files in this folder contain content models, 
 Note that you cannot make breaking changes to your model. Alfresco will refuse to update the model in this case.
 (same behaviour as manual upload to Data Dictionary / Models)
 
+### Direct Model DAO access
+
+During development, it can be usefull to bypass the registration of models via the repository when doing heavy refactoring of a model. As Alfresco does not allow breaking changes (such as adding a required aspect or removing types that are in use), you can opt for a bypass of this validation during __development__.
+
+To do so, override the default RepositoryModelRegistrar by adding this component definition to your project.
+
+This will cause models to be unregistered whenever your extension is stopped (or updated).
+
+```java
+@Component("modelRegistrar")
+public class ModelRegistrar extends DAOModelRegistrar implements InitializingBean {
+    @Autowired
+    public ModelRegistrar(DictionaryDAO dictionaryDAO, M2ModelListProvider m2ModelListProvider) {
+        super(dictionaryDAO, m2ModelListProvider);
+    }
+
+    @Override
+    public void afterPropertiesSet() throws Exception {
+        registerModels();
+    }
+}
+```
+
+> Note that this can break you data consistency and thus should only be used on a local development Alfresco !
+
 # Translations
 
 As of DE 1.3, you can provision your model translation files (.properties) in the `/META-INF/alfresco/messages` path of your extension jar.
