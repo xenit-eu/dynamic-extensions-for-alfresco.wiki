@@ -25,7 +25,7 @@ The operation will fail with:
 Error installing Bundle: Could not generate Bundle filename. Make sure the content is an OSGi bundle.
 ```
 
-To transform the jar into a bundle, we'll use the **bnd** tool. First, download <https://bndtools.ci.cloudbees.com/job/bnd.master/lastSuccessfulBuild/artifact/dist/bundles/biz.aQute.bnd/biz.aQute.bnd-latest.jar>.
+To transform the jar into a bundle, we'll use the **bnd** tool. First, download <https://bndtools.ci.cloudbees.com/job/bnd.master/lastSuccessfulBuild/artifact/dist/bundles/biz/aQute/bnd/biz.aQute.bnd/>.
 
 To have a look at the existing manifest:
 ```
