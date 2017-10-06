@@ -231,8 +231,8 @@ Whenever your return a model from your Uri method, you're implicitly returning a
 The power of a Resoluton comes with reuse:
 if your webscript needs to output JSON, you can return an anonymous implementation of `JsonWriterResolution`:
 
-java
-```
+
+```java
 @Uri("/api/hello")
 public Resolution sayHello() {
   return new JsonWriterResolution() {
@@ -248,6 +248,36 @@ public Resolution sayHello() {
 If you want to use another Json serialisation library, create a new subclass of `JsonResolution`.
 
 Because resolutions are returned, they automatically control the flow of your Uri method.
+
+Request and ResponseBody
+------------------------
+Since version 1.7, there is support for the Spring [RequestBody](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/web/bind/annotation/RequestBody.html) and [ResponseBody](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/web/bind/annotation/ResponseBody.html) annotation. These work with using HttpMessageConverters. At the moment, there are only 2 HttpMessageConverterts available by default. The Jackson converter for json, and the JAXB converter for xml.
+
+### RequestBody
+The `@RequestBody` annotation will _resolve the method argument depending on the content type of the request._ When annotating a method parameter with this, the body of the request will be automatically resolved to the parameter object. Dynamic extensions will select a resolver based on the `Content-Type` header from the request. If no resolver for the specified content-type can be found, a `RuntimeException` will be thrown. 
+
+```java
+@Uri(value = "/example", method = HttpMethod.POST)
+public void exampleRequestBody(@RequestBody MyObject thing) {
+    // do some work
+}
+```
+
+There is also support for the `required` parameter in the annotation. When `required = true`, an exception will be thrown of the body of the request is empty.
+
+### ResonseBody
+When annotating a webscript with the `@ResponseBody` annotation, the _method return value should be bound to the web response body_. This means that when your webscript returns an Object, that object should be serialized to a data format that the client accepts. This format has to be specified in the `Accept` header from the request. If no accept header is present, the webscript default format will be used.
+
+```java
+@Uri(value = "/getPerson", defaultFormat = MediaType.APPLICATION_JSON_VALUE)
+@ResponseBody
+public Person handleDefaultResponse(@RequestParam final String firstName, @RequestParam final String lastName) {
+    return new Person(firstName, lastName);
+}
+```
+
+Important note when using the `@ResponseBody` annotation. When the accept header requests `application/xml` you have to make sure that your pojo's are annotated corretly for JAXB to serialize them. Every pojo needs an `@XmlRootElement` annotation. Also, when your method return a list of objects, for example: `List<Person>`. JAXB will also fail to serialize the return value. See [this blogpost](https://howtodoinjava.com/jaxb/jaxb-exmaple-marshalling-and-unmarshalling-list-or-set-of-objects/) for a workaround.
+ 
 
 Resetting the Webscript index
 -----------------------------
