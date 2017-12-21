@@ -284,7 +284,7 @@ Since version 1.7.3 there is support for the spring [HttpEntity](https://docs.sp
 
 ```java
 @Uri(value = "/getPerson", defaultFormat = MediaType.APPLICATION_JSON_VALUE)
-public Person handleDefaultResponse(@RequestParam final String firstName, @RequestParam final String lastName) {
+public ResponseEntity<Person> handleDefaultResponse(@RequestParam final String firstName, @RequestParam final String lastName) {
     final Person ret = new Person(firstName, lastName);
 
     MultiValueMap<String, String> headers = new LinkedMultiValueMap<>();
