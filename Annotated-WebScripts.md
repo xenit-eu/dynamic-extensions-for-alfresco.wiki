@@ -277,6 +277,22 @@ public Person handleDefaultResponse(@RequestParam final String firstName, @Reque
 ```
 
 Important note when using the `@ResponseBody` annotation. When the accept header requests `application/xml` you have to make sure that your pojo's are annotated corretly for JAXB to serialize them. Every pojo needs an `@XmlRootElement` annotation. Also, when your method return a list of objects, for example: `List<Person>`. JAXB will also fail to serialize the return value. See [this blogpost](https://howtodoinjava.com/jaxb/jaxb-exmaple-marshalling-and-unmarshalling-list-or-set-of-objects/) for a workaround.
+
+Http/Response Entity 
+---------------------
+Since version 1.7.3 there is support for the spring [HttpEntity](https://docs.spring.io/spring/docs/current/javadoc-api/org/springframework/http/HttpEntity.html) and [ResponseEntity](https://docs.spring.io/spring/docs/current/javadoc-api/org/springframework/http/ResponseEntity.html) as return type. This makes it possible to set the status code and headers of the response.
+
+```java
+@Uri(value = "/getPerson", defaultFormat = MediaType.APPLICATION_JSON_VALUE)
+public Person handleDefaultResponse(@RequestParam final String firstName, @RequestParam final String lastName) {
+    final Person ret = new Person(firstName, lastName);
+
+    MultiValueMap<String, String> headers = new LinkedMultiValueMap<>();
+    headers.add("Xnananana", "Batcache");
+
+    return new ResponseEntity<Person>(ret, headers, HttpStatus.I_AM_A_TEAPOT);
+}
+```
  
 
 Resetting the Webscript index
