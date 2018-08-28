@@ -74,7 +74,7 @@ alfrescoDynamicExtensions {
     }
     versions {
         dynamicExtensions = '1.1.0'
-        alfresco = '5.0.a'
+        surf = '5.0.a'
     }
 }
 ```
