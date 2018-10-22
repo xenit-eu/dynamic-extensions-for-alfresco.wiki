@@ -28,7 +28,7 @@ buildscript {
     	jcenter()
     }
     dependencies {
-        classpath group: 'com.github.dynamicextensionsalfresco', name: 'gradle-plugin', version: '1.1.+'
+        classpath group: 'eu.xenit.de', name: 'gradle-plugin', version: '1.7.+'
     }
 }
 ```
@@ -73,8 +73,9 @@ alfrescoDynamicExtensions {
         }
     }
     versions {
-        dynamicExtensions = '1.1.0'
-        surf = '5.0.a'
+        dynamicExtensions = '1.7.6'
+        surf = '5.0.d'
+        spring = '3.2.10.RELEASE'
     }
 }
 ```
