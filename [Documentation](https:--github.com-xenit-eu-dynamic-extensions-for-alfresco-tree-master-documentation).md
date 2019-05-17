@@ -1,0 +1,1 @@
+[Documentation](https://github.com/xenit-eu/dynamic-extensions-for-alfresco/tree/master/documentation)
